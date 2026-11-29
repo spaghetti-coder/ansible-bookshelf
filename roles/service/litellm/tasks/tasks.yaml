@@ -35,7 +35,7 @@
         content: |
           {{ litellm_config }}
         dest: "{{ compose_dir }}/config.yaml"
-        mode: '0600'
+        mode: '0644'    # <- Runs as non-root
       register: litellm_config_result
 
     - name: Apply service state
