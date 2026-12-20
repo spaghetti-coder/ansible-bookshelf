@@ -13,10 +13,10 @@
 - Request unclear → ask approval.
 - **Examples**:
   - "How can I improve module A?" → Not action. Answer only. No edits.
-  - "Is there a way to implement B?" → Not edits.
+  - "Is there a way to implement B?" → No edits.
   - "Implement feature C" → Modify OK.
   - "Fix D" → Modify OK.
-- **Exception**: `/tmp` always allowed. Use for temp scripts, files, anything.
+- **Exception**: `/tmp` always allowed. Use for temp scripts, files, anything. Create subdir for your session.
 
 ### Global state
 
@@ -34,4 +34,4 @@
 - `npm i --save ...` - current project level dependencies, not global
 - etc
 
-Not sure or need forbidden - stop and ask approval.
+Not sure or need forbidden - stop & ask approval.
