@@ -1,23 +1,20 @@
 ---
-- name: Software repos deps    # <- 'import' because will need the role vars
-  ansible.builtin.import_role: { name: software-repos-deps }
-
 - name: Charm repo
   become: true
   become_user: root
-  vars:
-    keyfile: "{{ software_repos_deps_keyrings_dir }}/charm.asc"
   block:
-    - name: Install charm signing key
-      ansible.builtin.get_url:
-        url: https://repo.charm.sh/apt/gpg.key
-        dest: "{{ keyfile }}"
-        mode: "0644"
-
     - name: Install charm repo
-      ansible.builtin.apt_repository:
-        repo: deb [signed-by={{ keyfile }}] https://repo.charm.sh/apt/ * *
+      ansible.builtin.deb822_repository:
+        name: charm
+        types: deb
+        uris: https://repo.charm.sh/apt/
+        suites: '*'
+        components: '*'
+        signed_by: https://repo.charm.sh/apt/gpg.key
         state: present
-        filename: charm
-        update_cache: true
-      register: charm_repo_state
+        install_python_debian: true
+      register: toolbelt_charm_repo_state
+
+    - name: Update cache
+      ansible.builtin.apt: { update_cache: true }
+      when: toolbelt_charm_repo_state.changed   # noqa: no-handler

@@ -1,25 +1,21 @@
 ---
-- name: Software repos deps    # <- 'import' because will need the role vars
-  ansible.builtin.import_role: { name: software-repos-deps }
-
 - name: Tailscale client repo
   become: true
   vars:
-    keyfile: "{{ software_repos_deps_keyrings_dir }}/tailscale.gpg"
     codename: "{{ factum_ubuntu_codename | default(ansible_facts.distribution_release) }}"
-    repo_url: https://pkgs.tailscale.com/stable/{{ factum_os_like }}
-    key_url: https://pkgs.tailscale.com/stable/{{ factum_os_like }}/{{ codename }}.noarmor.gpg
   block:
-    - name: Install signing key
-      ansible.builtin.get_url:
-        url: "{{ key_url }}"
-        dest: "{{ keyfile }}"
-        mode: "0644"
-
     - name: Install repo
-      ansible.builtin.apt_repository:
-        repo: deb [signed-by={{ keyfile }}] {{ repo_url }} {{ codename }} main
+      ansible.builtin.deb822_repository:
+        name: tailscale
+        types: deb
+        uris: https://pkgs.tailscale.com/stable/{{ factum_os_like }}
+        suites: "{{ codename }}"
+        components: main
+        signed_by: https://pkgs.tailscale.com/stable/{{ factum_os_like }}/{{ codename }}.noarmor.gpg
         state: present
-        filename: tailscale
-        update_cache: true
+        install_python_debian: true
       register: tailscale_client_repo_state
+
+    - name: Update cache
+      ansible.builtin.apt: { update_cache: true }
+      when: tailscale_client_repo_state.changed   # noqa: no-handler

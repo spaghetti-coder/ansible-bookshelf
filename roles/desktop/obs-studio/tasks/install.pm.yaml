@@ -1,35 +1,22 @@
 ---
-- name: Software repos deps    # <- 'import' because will need the role vars
-  ansible.builtin.import_role: { name: software-repos-deps }
-
 - name: Install
   become: true
-  vars:
-    keyfile: "{{ software_repos_deps_keyrings_dir }}/obs-studio.asc"
-    codename: "{{ factum_ubuntu_codename }}"
-    repo_url: https://ppa.launchpadcontent.net/obsproject/obs-studio/{{ factum_os_like }}
   block:
-    - name: Install signing key
-      ansible.builtin.get_url:
-        url: https://keyserver.ubuntu.com/pks/lookup?op=get&search=0xbc7345f522079769f5bbe987efc71127f425e228
-        dest: "{{ keyfile }}"
-        mode: "0644"
-      # Sometimes changes comment lines position causing file change
-      # Issues:
-      # * https://answers.launchpad.net/launchpad/+question/818969
-      # * https://github.com/ClickHouse/ClickHouse/issues/57415
-      changed_when: false
-
     - name: Install repo
-      ansible.builtin.apt_repository:
-        repo: "{{ item }}"
+      ansible.builtin.deb822_repository:
+        name: obs-studio
+        types: [deb, deb-src]
+        uris: https://ppa.launchpadcontent.net/obsproject/obs-studio/{{ factum_os_like }}
+        suites: "{{ factum_ubuntu_codename }}"
+        components: main
+        signed_by: https://keyserver.ubuntu.com/pks/lookup?op=get&search=0xbc7345f522079769f5bbe987efc71127f425e228
         state: present
-        filename: obs-studio
-        update_cache: true
-      loop:
-        - deb [signed-by={{ keyfile }}] {{ repo_url }} {{ codename }} main
-        - deb-src [signed-by={{ keyfile }}] {{ repo_url }} {{ codename }} main
+        install_python_debian: true
       register: obs_studio_repo_state
+
+    - name: Update cache
+      ansible.builtin.apt: { update_cache: true }
+      when: obs_studio_repo_state.changed   # noqa: no-handler
 
     - name: Install
       ansible.builtin.package:

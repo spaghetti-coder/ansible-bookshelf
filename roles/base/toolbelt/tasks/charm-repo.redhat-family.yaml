@@ -6,4 +6,4 @@
     mode: '0644'
   become: true
   become_user: root
-  register: charm_repo_state
+  register: toolbelt_charm_repo_state

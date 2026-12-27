@@ -1,39 +1,28 @@
 ---
-- name: Software repos deps    # <- 'import' because will need the role vars
-  ansible.builtin.import_role: { name: software-repos-deps }
+- name: Deb arch
+  ansible.builtin.include_role: { name: deb-arch }
 
 - name: Install
   become: true
-  vars:
-    keyfile: "{{ software_repos_deps_keyrings_dir }}/moritzbunkus.gpg"
-    codename: "{{ factum_ubuntu_codename | default(ansible_facts.distribution_release) }}"
-    # NOTE:
-    # Don't use LinuxMint (https://mkvtoolnix.download/downloads.html#linuxmint),
-    # because not all its codenames are supported
-    repo_url: https://mkvtoolnix.download/{{ factum_os_like }}/
-    # noqa: jinja[spacing]
-    arch: "{{ {
-        'aarch64': 'arm64',
-        'armv7l': 'armhf',
-        'x86_64': 'amd64',
-      }[ansible_facts.architecture] }}"
   block:
-    - name: Install signing key
-      ansible.builtin.get_url:
-        url: https://mkvtoolnix.download/gpg-pub-moritzbunkus.gpg
-        dest: "{{ keyfile }}"
-        mode: "0644"
-
     - name: Install repo
-      ansible.builtin.apt_repository:
-        repo: "{{ item }}"
+      ansible.builtin.deb822_repository:
+        name: mkvtoolnix
+        architectures: "{{ deb_arch }}"
+        types: [deb, deb-src]
+        # Don't use LinuxMint (https://mkvtoolnix.download/downloads.html#linuxmint),
+        # not all its codenames are supported
+        uris: https://mkvtoolnix.download/{{ factum_os_like }}/
+        suites: "{{ factum_ubuntu_codename | default(ansible_facts.distribution_release) }}"
+        components: main
+        signed_by: https://mkvtoolnix.download/gpg-pub-moritzbunkus.gpg
         state: present
-        filename: mkvtoolnix
-        update_cache: true
-      loop:
-        - deb [arch={{ arch }} signed-by={{ keyfile }}] {{ repo_url }} {{ codename }} main
-        - deb-src [arch={{ arch }} signed-by={{ keyfile }}] {{ repo_url }} {{ codename }} main
+        install_python_debian: true
       register: mkvtoolnix_repo_state
+
+    - name: Update cache
+      ansible.builtin.apt: { update_cache: true }
+      when: mkvtoolnix_repo_state.changed   # noqa: no-handler
 
     - name: Install
       ansible.builtin.package:

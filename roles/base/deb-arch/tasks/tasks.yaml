@@ -1,0 +1,9 @@
+---
+- name: Get arch
+  ansible.builtin.command: dpkg --print-architecture
+  register: _deb_arch_value
+  changed_when: false
+  when: _deb_arch_value is not defined
+
+- name: Set var
+  ansible.builtin.set_fact: { deb_arch: "{{ _deb_arch_value.stdout }}" }

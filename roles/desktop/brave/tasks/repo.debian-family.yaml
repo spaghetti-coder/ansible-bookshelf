@@ -1,23 +1,19 @@
 ---
-- name: Software repos deps    # <- 'import' because will need the role vars
-  ansible.builtin.import_role: { name: software-repos-deps }
-
 - name: Brave repo
   become: true
-  vars:
-    keyfile: "{{ software_repos_deps_keyrings_dir }}/brave.gpg"
-    repo_url: https://brave-browser-apt-release.s3.brave.com/
   block:
-    - name: Install signing key
-      ansible.builtin.get_url:
-        url: https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg
-        dest: "{{ keyfile }}"
-        mode: "0644"
-
     - name: Install repo
-      ansible.builtin.apt_repository:
-        repo: deb [signed-by={{ keyfile }}] {{ repo_url }} stable main
+      ansible.builtin.deb822_repository:
+        name: brave
+        types: deb
+        uris: https://brave-browser-apt-release.s3.brave.com/
+        suites: stable
+        components: main
+        signed_by: https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg
         state: present
-        filename: brave
-        update_cache: true
+        install_python_debian: true
       register: brave_repo_state
+
+    - name: Update cache
+      ansible.builtin.apt: { update_cache: true }
+      when: brave_repo_state.changed  # noqa: no-handler

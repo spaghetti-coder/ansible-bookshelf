@@ -1,26 +1,22 @@
 ---
-- name: Software repos deps    # <- 'import' because will need the role vars
-  ansible.builtin.import_role: { name: software-repos-deps }
-
 - name: Install
   become: true
-  vars:
-    keyfile: "{{ software_repos_deps_keyrings_dir }}/opera.asc"
-    repo_url: https://deb.opera.com/opera-stable/
   block:
-    - name: Install signing key
-      ansible.builtin.get_url:
-        url: https://deb.opera.com/archive.key
-        dest: "{{ keyfile }}"
-        mode: "0644"
-
     - name: Install repo
-      ansible.builtin.apt_repository:
-        repo: deb [signed-by={{ keyfile }}] {{ repo_url }} stable non-free
+      ansible.builtin.deb822_repository:
+        name: opery
+        types: deb
+        uris: https://deb.opera.com/opera-stable/
+        suites: stable
+        components: non-free
+        signed_by: https://deb.opera.com/archive.key
         state: present
-        filename: opera
-        update_cache: true
+        install_python_debian: true
       register: opera_repo_state
+
+    - name: Update cache
+      ansible.builtin.apt: { update_cache: true }
+      when: opera_repo_state.changed   # noqa: no-handler
 
     - name: Install
       ansible.builtin.package:

@@ -12,4 +12,4 @@
         gpgkey: https://rpm.nodesource.com/gpgkey/ns-operations-public.key
         gpgcheck: true
         enabled: true
-      register: nodejs_repo
+      register: nodejs_repo_state

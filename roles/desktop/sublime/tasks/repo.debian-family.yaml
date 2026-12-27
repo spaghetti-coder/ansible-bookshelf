@@ -1,22 +1,18 @@
 ---
-- name: Software repos deps
-  ansible.builtin.import_role: { name: software-repos-deps }
-
 - name: Repo
   become: true
-  vars:
-    keyfile: "{{ software_repos_deps_keyrings_dir }}/sublimehq-archive.asc"
   block:
-    - name: Install signing key
-      ansible.builtin.get_url:
-        url: https://download.sublimetext.com/sublimehq-pub.gpg
-        dest: "{{ keyfile }}"
-        mode: "0644"
-
     - name: Install repo
-      ansible.builtin.apt_repository:
-        repo: deb [signed-by={{ keyfile }}] https://download.sublimetext.com/ apt/stable/
+      ansible.builtin.deb822_repository:
+        name: sublimehq
+        types: deb
+        uris: https://download.sublimetext.com/
+        suites: apt/stable/
+        signed_by: https://download.sublimetext.com/sublimehq-pub.gpg
         state: present
-        filename: sublimehq
-        update_cache: true
+        install_python_debian: true
       register: sublime_repo_state
+
+    - name: Update cache
+      ansible.builtin.apt: { update_cache: true }
+      when: sublime_repo_state.changed   # noqa: no-handler
