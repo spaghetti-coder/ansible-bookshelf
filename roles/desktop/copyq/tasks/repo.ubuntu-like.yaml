@@ -1,19 +1,11 @@
 ---
-- name: CopyQ repo
+- name: Install repo
+  deb_repo:
+    name: copyq
+    types: [deb, deb-src]
+    uris: https://ppa.launchpadcontent.net/hluk/copyq/{{ factum_os_like }}
+    suites: "{{ factum_ubuntu_codename }}"
+    components: main
+    signed_by: https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x407dcf2158b84056d11bbc944f0b2f06aa07d22f
   become: true
-  block:
-    - name: Install repo
-      ansible.builtin.deb822_repository:
-        name: copyq
-        types: [deb, deb-src]
-        uris: https://ppa.launchpadcontent.net/hluk/copyq/{{ factum_os_like }}
-        suites: "{{ factum_ubuntu_codename }}"
-        components: main
-        signed_by: https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x407dcf2158b84056d11bbc944f0b2f06aa07d22f
-        state: present
-        install_python_debian: true
-      register: copyq_repo_state
-
-    - name: Update cache
-      ansible.builtin.apt: { update_cache: true }
-      when: copyq_repo_state.changed  # noqa: no-handler
+  register: copyq_repo_state

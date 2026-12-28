@@ -1,19 +1,11 @@
 ---
-- name: Antigravity repo
+- name: Install repo
+  deb_repo:
+    name: antigravity
+    types: deb
+    uris: https://us-central1-apt.pkg.dev/projects/antigravity-auto-updater-dev/
+    suites: antigravity-debian
+    components: main
+    signed_by: https://us-central1-apt.pkg.dev/doc/repo-signing-key.gpg
   become: true
-  block:
-    - name: Install repo
-      ansible.builtin.deb822_repository:
-        name: antigravity
-        types: deb
-        uris: https://us-central1-apt.pkg.dev/projects/antigravity-auto-updater-dev/
-        suites: antigravity-debian
-        components: main
-        signed_by: https://us-central1-apt.pkg.dev/doc/repo-signing-key.gpg
-        state: present
-        install_python_debian: true
-      register: antigravity_repo_state
-
-    - name: Update cache
-      ansible.builtin.apt: { update_cache: true }
-      when: antigravity_repo_state.changed  # noqa: no-handler
+  register: antigravity_repo_state

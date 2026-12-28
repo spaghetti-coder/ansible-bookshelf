@@ -174,7 +174,7 @@ remote_proj() (
 
       set -x
       cp "${sample_files[@]}" "${PROJ_DIR}/sample"
-      cp -rf .dev .lock bin roles "${PROJ_DIR}"
+      cp -rf .dev .lock bin plugins roles "${PROJ_DIR}"
     ) || return
 
     "${PROJ_DIR}/.dev/sample-vars.sh" || return
@@ -206,6 +206,7 @@ remote_proj() (
       cd -- "${dir}" || exit
       [ -d .dev ]   && find ./.dev -type f
       [ -d bin ]    && find ./bin -type f
+      [ -d plugins ]  && find ./plugins -name '*.py' -type f
       [ -d roles ]  && find ./roles -mindepth 2 -maxdepth 2 -type d
     } | LC_ALL=C sort -n )
   }

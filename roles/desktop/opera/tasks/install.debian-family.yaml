@@ -3,20 +3,14 @@
   become: true
   block:
     - name: Install repo
-      ansible.builtin.deb822_repository:
+      deb_repo:
         name: opery
         types: deb
         uris: https://deb.opera.com/opera-stable/
         suites: stable
         components: non-free
         signed_by: https://deb.opera.com/archive.key
-        state: present
-        install_python_debian: true
       register: opera_repo_state
-
-    - name: Update cache
-      ansible.builtin.apt: { update_cache: true }
-      when: opera_repo_state.changed   # noqa: no-handler
 
     - name: Install
       ansible.builtin.package:

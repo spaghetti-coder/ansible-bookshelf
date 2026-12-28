@@ -1,19 +1,11 @@
 ---
-- name: Add repo
+- name: Install repo
+  deb_repo:
+    name: terminator
+    types: [deb, deb-src]
+    uris: https://ppa.launchpadcontent.net/gnome-terminator/ppa/ubuntu
+    suites: "{{ factum_ubuntu_codename }}"
+    components: main
+    signed_by: https://keyserver.ubuntu.com/pks/lookup?op=get&search=0xba16c9803bd7508ad91eddb3e1065547e5d4cfd1
   become: true
-  block:
-    - name: Install repo
-      ansible.builtin.deb822_repository:
-        name: terminator
-        types: [deb, deb-src]
-        uris: https://ppa.launchpadcontent.net/gnome-terminator/ppa/ubuntu
-        suites: "{{ factum_ubuntu_codename }}"
-        components: main
-        signed_by: https://keyserver.ubuntu.com/pks/lookup?op=get&search=0xba16c9803bd7508ad91eddb3e1065547e5d4cfd1
-        state: present
-        install_python_debian: true
-      register: terminator_repo_state
-
-    - name: Update cache
-      ansible.builtin.apt: { update_cache: true }
-      when: terminator_repo_state.changed   # noqa: no-handler
+  register: terminator_repo_state

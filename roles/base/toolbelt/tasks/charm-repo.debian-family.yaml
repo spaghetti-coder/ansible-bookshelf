@@ -1,20 +1,11 @@
 ---
-- name: Charm repo
+- name: Install charm repo
+  deb_repo:
+    name: charm
+    types: deb
+    uris: https://repo.charm.sh/apt/
+    suites: '*'
+    components: '*'
+    signed_by: https://repo.charm.sh/apt/gpg.key
   become: true
-  become_user: root
-  block:
-    - name: Install charm repo
-      ansible.builtin.deb822_repository:
-        name: charm
-        types: deb
-        uris: https://repo.charm.sh/apt/
-        suites: '*'
-        components: '*'
-        signed_by: https://repo.charm.sh/apt/gpg.key
-        state: present
-        install_python_debian: true
-      register: toolbelt_charm_repo_state
-
-    - name: Update cache
-      ansible.builtin.apt: { update_cache: true }
-      when: toolbelt_charm_repo_state.changed   # noqa: no-handler
+  register: toolbelt_charm_repo_state

@@ -1,19 +1,11 @@
 ---
-- name: Brave repo
+- name: Install repo
+  deb_repo:
+    name: brave
+    types: deb
+    uris: https://brave-browser-apt-release.s3.brave.com/
+    suites: stable
+    components: main
+    signed_by: https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg
   become: true
-  block:
-    - name: Install repo
-      ansible.builtin.deb822_repository:
-        name: brave
-        types: deb
-        uris: https://brave-browser-apt-release.s3.brave.com/
-        suites: stable
-        components: main
-        signed_by: https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg
-        state: present
-        install_python_debian: true
-      register: brave_repo_state
-
-    - name: Update cache
-      ansible.builtin.apt: { update_cache: true }
-      when: brave_repo_state.changed  # noqa: no-handler
+  register: brave_repo_state

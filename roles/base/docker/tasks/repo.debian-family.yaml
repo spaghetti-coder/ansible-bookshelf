@@ -2,22 +2,14 @@
 - name: Deb arch
   ansible.builtin.include_role: { name: deb-arch }
 
-- name: Docker repo
+- name: Install repo
+  deb_repo:
+    name: docker-ce
+    architectures: "{{ deb_arch }}"
+    types: deb
+    uris: https://download.docker.com/linux/{{ factum_os_like }}
+    suites: "{{ factum_ubuntu_codename | default(ansible_facts.distribution_release) }}"
+    components: stable
+    signed_by: https://download.docker.com/linux/{{ factum_os_like }}/gpg
   become: true
-  block:
-    - name: Install repo
-      ansible.builtin.deb822_repository:
-        name: docker-ce
-        architectures: "{{ deb_arch }}"
-        types: deb
-        uris: https://download.docker.com/linux/{{ factum_os_like }}
-        suites: "{{ factum_ubuntu_codename | default(ansible_facts.distribution_release) }}"
-        components: stable
-        signed_by: https://download.docker.com/linux/{{ factum_os_like }}/gpg
-        state: present
-        install_python_debian: true
-      register: docker_repo_state
-
-    - name: Update cache
-      ansible.builtin.apt: { update_cache: true }
-      when: docker_repo_state.changed   # noqa: no-handler
+  register: docker_repo_state

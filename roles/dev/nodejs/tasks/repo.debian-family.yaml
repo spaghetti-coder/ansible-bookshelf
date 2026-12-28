@@ -2,24 +2,16 @@
 - name: Deb arch
   ansible.builtin.include_role: { name: deb-arch }
 
-- name: Debian family
+- name: Install repo
+  deb_repo:
+    name: nodesource
+    architectures: "{{ deb_arch }}"
+    types: deb
+    uris: https://deb.nodesource.com/node_{{ version }}.x
+    suites: nodistro
+    components: main
+    signed_by: https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key
+  vars:
+    version: "{{ nodejs_version | default(bookshelf_const_version.nodejs_version, true) }}"
   become: true
-  block:
-    - name: Install repo
-      ansible.builtin.deb822_repository:
-        name: nodesource
-        architectures: "{{ deb_arch }}"
-        types: deb
-        uris: https://deb.nodesource.com/node_{{ version }}.x
-        suites: nodistro
-        components: main
-        signed_by: https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key
-        state: present
-        install_python_debian: true
-      vars:
-        version: "{{ nodejs_version | default(bookshelf_const_version.nodejs_version, true) }}"
-      register: nodejs_repo_state
-
-    - name: Update cache
-      ansible.builtin.apt: { update_cache: true }
-      when: nodejs_repo_state.changed   # noqa: no-handler
+  register: nodejs_repo_state

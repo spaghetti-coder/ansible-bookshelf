@@ -1,3 +1,4 @@
 /.ansible
 /vendor/ansible_*
 /devenv.sh
+/plugins/action/__pycache__

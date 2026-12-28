@@ -1,14 +1,22 @@
 ---
-- name: Ubuntu repo
-  ansible.builtin.include_tasks:
-    file: repo.{{ factum_os_like }}-like.yaml
-  when: factum_os_like in ['ubuntu']
-
-- name: Install
-  ansible.builtin.package:
-    name: git
-    state: "{{ (git_repo_state.changed | default(false)) | ternary('latest', 'present') }}"
+- name: Privileged
   become: true
+  block:
+    - name: Install repo
+      deb_repo:
+        name: git-core
+        types: [deb, deb-src]
+        uris: https://ppa.launchpadcontent.net/git-core/ppa/{{ factum_os_like }}
+        suites: "{{ factum_ubuntu_codename }}"
+        components: main
+        signed_by: https://keyserver.ubuntu.com/pks/lookup?op=get&search=0xf911ab184317630c59970973e363c90f8f1b6217
+      when: factum_os_like in ['ubuntu']
+      register: git_repo_state
+
+    - name: Install
+      ansible.builtin.package:
+        name: git
+        state: "{{ (git_repo_state.changed | default(false)) | ternary('latest', 'present') }}"
 
 - name: Mark install done
   ansible.builtin.set_fact:

@@ -6,7 +6,7 @@
   become: true
   block:
     - name: Install repo
-      ansible.builtin.deb822_repository:
+      deb_repo:
         name: mkvtoolnix
         architectures: "{{ deb_arch }}"
         types: [deb, deb-src]
@@ -16,13 +16,7 @@
         suites: "{{ factum_ubuntu_codename | default(ansible_facts.distribution_release) }}"
         components: main
         signed_by: https://mkvtoolnix.download/gpg-pub-moritzbunkus.gpg
-        state: present
-        install_python_debian: true
       register: mkvtoolnix_repo_state
-
-    - name: Update cache
-      ansible.builtin.apt: { update_cache: true }
-      when: mkvtoolnix_repo_state.changed   # noqa: no-handler
 
     - name: Install
       ansible.builtin.package:

@@ -1,18 +1,10 @@
 ---
-- name: NVidia Container Toolkit repo
+- name: Install NVidia Container Toolkit repo
+  deb_repo:
+    name: nvidia-container-toolkit
+    types: deb
+    uris: https://nvidia.github.io/libnvidia-container/stable/deb/$(ARCH)
+    suites: /
+    signed_by: https://nvidia.github.io/libnvidia-container/gpgkey
   become: true
-  block:
-    - name: Install NVidia Container Toolkit repo
-      ansible.builtin.deb822_repository:
-        name: nvidia-container-toolkit
-        types: deb
-        uris: https://nvidia.github.io/libnvidia-container/stable/deb/$(ARCH)
-        suites: /
-        signed_by: https://nvidia.github.io/libnvidia-container/gpgkey
-        state: present
-        install_python_debian: true
-      register: docker_nvidia_toolkit_repo_state
-
-    - name: Update cache
-      ansible.builtin.apt: { update_cache: true }
-      when: docker_nvidia_toolkit_repo_state.changed   # noqa: no-handler
+  register: docker_nvidia_toolkit_repo_state

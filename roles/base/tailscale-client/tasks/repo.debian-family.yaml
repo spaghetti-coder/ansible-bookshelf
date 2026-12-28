@@ -1,21 +1,13 @@
 ---
-- name: Tailscale client repo
-  become: true
+- name: Install repo
+  deb_repo:
+    name: tailscale
+    types: deb
+    uris: https://pkgs.tailscale.com/stable/{{ factum_os_like }}
+    suites: "{{ codename }}"
+    components: main
+    signed_by: https://pkgs.tailscale.com/stable/{{ factum_os_like }}/{{ codename }}.noarmor.gpg
   vars:
     codename: "{{ factum_ubuntu_codename | default(ansible_facts.distribution_release) }}"
-  block:
-    - name: Install repo
-      ansible.builtin.deb822_repository:
-        name: tailscale
-        types: deb
-        uris: https://pkgs.tailscale.com/stable/{{ factum_os_like }}
-        suites: "{{ codename }}"
-        components: main
-        signed_by: https://pkgs.tailscale.com/stable/{{ factum_os_like }}/{{ codename }}.noarmor.gpg
-        state: present
-        install_python_debian: true
-      register: tailscale_client_repo_state
-
-    - name: Update cache
-      ansible.builtin.apt: { update_cache: true }
-      when: tailscale_client_repo_state.changed   # noqa: no-handler
+  become: true
+  register: tailscale_client_repo_state
