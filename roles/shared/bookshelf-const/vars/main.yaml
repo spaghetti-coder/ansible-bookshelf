@@ -32,7 +32,7 @@ bookshelf_const_version: # <- Last update: 2026-12-24
   # https://github.com/mostlygeek/llama-swap/releases
   llama_swap: 286
   # https://github.com/Niko1221/Strata/pkgs/container/strata
-  strata: 0.2.44-cuda13
+  strata: 0.2.45-cuda13
   # https://github.com/spaghetti-coder/hf-dl-docker/pkgs/container/hf-dl-docker
   hf_dl_image: 0.2.1
   #
@@ -101,7 +101,7 @@ bookshelf_const_version: # <- Last update: 2026-12-24
   hermes_caddy: "{{ bookshelf_const_version_shared.caddy }}"
   hermes_tag_rex: '^v\d+\.\d+\.\d+$$'
   # https://hub.docker.com/r/b4bz/homer/tags
-  homer: v26.12.3
+  homer: v26.12.4
   homer_tag_rex: '^v\d+\.\d+\.\d+$$'
   homer_tailscale: "{{ bookshelf_const_version_shared.tailscale }}"
   # https://hub.docker.com/r/linuxserver/jellyfin/tags
